@@ -2,9 +2,27 @@
 
 内部使用的固定路线 AGV 调度系统。先验证一台阿克曼车沿直线和四分之一圆弧行驶，再逐步扩展到四台。十台是未来评估目标。
 
-## 第一次运行
+## 新电脑安装开发环境（Windows）
 
-当前为工程初始化版。Windows 开发机使用 .NET SDK 6.0.417，目标框架 net6.0。仅限本地开发，部署前升级到受支持的 SDK 和运行时。
+以下步骤面向从源码运行的开发者。当前没有面向操作员的发布包。
+
+1. 安装 Git（也可直接解压完整源码）、.NET SDK 和带 npm 的 Node.js。已验证的本机版本为 .NET SDK 6.0.417、Node.js 26.15.0、npm 11.21.3。当前后端需要 .NET 6 和 ASP.NET Core 6 运行时。旧版环境仅供本机学习，部署前需升级。
+2. 重新打开 PowerShell，用 `dotnet --list-sdks`、`dotnet --list-runtimes`、`node -v` 和 `npm.cmd -v` 检查环境。
+3. 确认源码中有 `src/MoyuFlow.Web/package-lock.json` 和 `web.cmd`。在含有 MoyuFlow.sln 的目录运行以下命令。首次下载依赖需要联网。
+
+```powershell
+dotnet build MoyuFlow.sln
+Push-Location src/MoyuFlow.Web
+npm.cmd ci
+npm.cmd run build
+Pop-Location
+```
+
+两次构建成功后依次运行 `run.cmd` 和 `web.cmd`。打开 [状态页](http://127.0.0.1:5173/)，应同时看到“后端已连接”和“离线模式”。日常启动无需重复安装。拉取新的锁文件后在前端目录重新运行 `npm.cmd ci`，它会清空并重建 node_modules。无需全局安装 Vue 或 Vite。
+
+## 单独验证后端
+
+后端目标框架为 net6.0。
 
 1. 在工程根目录双击 build.cmd 编译。也可在 PowerShell 运行 dotnet build MoyuFlow.sln。
 2. 双击 run.cmd，等控制台显示 Now listening。运行期间保留窗口。
@@ -20,3 +38,9 @@
 - [架构](docs/Architecture.md) · [路线图](docs/Roadmap.md) · [版本记录](CHANGELOG.md) · [协作约定](AGENTS.md)
 
 仓库关联 GitHub。现场地图、原始报文及本地配置放在根目录 local/，不要提交。推送前检查仓库可见性和暂存内容。
+
+## Vue 状态页
+
+安装带 npm 的 Node.js 后，先双击 run.cmd 启动后端，再双击 web.cmd 打开 [前端状态页](http://127.0.0.1:5173/)。保留两个窗口，结束时分别按 Ctrl+C。首次安装依赖需要联网。后端已连接且显示离线模式表示接口可用、未接入车辆。用“重新检测”刷新状态。
+
+build.cmd 仅编译 .NET 工程。前端构建及代码入口见[前端说明](src/MoyuFlow.Web/README.md)。
