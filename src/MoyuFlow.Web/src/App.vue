@@ -24,33 +24,99 @@ async function check() {
   }
 }
 onMounted(check)
+
+import MapPreview from './MapPreview.vue'
+import { useLayout } from './layout'
+import './style.css'
+const { size, closed, toggle, drag, reset, concentrate } = useLayout()
+const layers = ref([true,true,true,true])
+const zoom = ref(100)
+const tabs = ['运行日志','系统告警','通讯日志','调试控制台']
+const tab = ref(0)
+const menu = ref<HTMLDetailsElement>()
+function showTab(i: number) {
+  tab.value = i
+  if (closed('bottom')) toggle('bottom')
+}
 </script>
 
 <template>
-  <main>
-    <header><strong>MoyuFlow</strong><span>本机开发环境</span></header>
-    <section aria-live="polite">
-      <small>服务状态</small>
-      <h1><i :class="{ ok: reachable, pending: checking }"></i>{{ checking ? '正在检测' : reachable ? '后端已连接' : '后端未连接' }}</h1>
-      <p>{{ checking ? '正在请求健康检查接口…' : message }}</p>
+<main @click="menu && !menu.contains($event.target as Node) && (menu.open=false)">
+  <header>
+    <svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true">
+      <path fill="#1666ee" d="M0 21 8 1H15L23 21H16L11.5 10 7 21Z"/>
+      <path fill="#4b9aff" d="M12 21 20 1H27L34 21H27L23 10 19 21Z"/>
+    </svg>
+    <strong>MoyuFlow</strong>
+    <details ref="menu" @keydown.esc="menu!.open=false">
+      <summary>视图 ▾</summary>
+      <nav @click="menu!.open=false">
+        <button @click="toggle('left')">左侧监控</button>
+        <button @click="toggle('right')">右侧属性</button>
+        <button @click="toggle('bottom')">底部日志</button>
+        <button @click="concentrate">切换专注模式　Tab</button>
+        <button @click="reset">恢复默认布局</button>
+      </nav>
+    </details>
+    <span class="spacer"></span><small>本机工作区</small>
+  </header>
+  <section class="tools">
+    <b class="active">▷　运行监控</b>
+    <button disabled>地图编辑</button><button disabled>仿真调试</button>
+    <button @click="concentrate" title="地图聚焦时按 Tab 切换">⛶　专注模式</button>
+    <span class="spacer"></span><b class="badge">{{ reachable && message.startsWith('离线') ? '离线模式' : '模式未确认' }}</b>
+  </section>
+  <section class="workspace" :style="{gridTemplateColumns:
+    (closed('left')?'32px':'min('+size.left+'px,32%) 5px')+' 1fr '+(closed('right')?'32px':'5px min('+size.right+'px,32%)')}">
+    <button v-if="closed('left')" class="rail" @click="toggle('left')">▶　车辆监控　任务　图层</button>
+    <template v-else>
+      <aside>
+        <button class="title" @click="toggle('left')">车辆监控 <span>◀</span></button>
+        <article>
+          <b class="selected">AGV-01 <small>示意</small></b>
+          <p>状态　 静态预览</p>
+          <p>数据　 本地示例</p>
+        </article>
+        <h3>任务监控</h3><article>暂无运行任务</article>
+        <h3>图层管理</h3>
+        <article><label v-for="(name,i) in ['网格','站点','道路','车辆']" :key="name">
+          <input type="checkbox" v-model="layers[i]">{{ name }}
+        </label></article>
+      </aside>
+      <div class="bar" @pointerdown="drag($event,'left')"></div>
+    </template>
+    <section class="center" :style="{gridTemplateRows:closed('bottom')?'1fr 34px':'1fr 5px min('+size.bottom+'px,55%)'}">
+      <div class="map">
+        <MapPreview :layers="layers" :zoom="zoom/100"/>
+        <small class="caption">演示地图　/　静态预览</small>
+        <div class="zoom"><button @click="zoom=Math.max(40,zoom-10)">−</button>
+          <button title="重置缩放" @click="zoom=100">{{ zoom }}%</button>
+          <button @click="zoom=Math.min(300,zoom+10)">＋</button></div>
+      </div>
+      <div v-if="!closed('bottom')" class="bar horizontal" @pointerdown="drag($event,'bottom')"></div>
+      <div class="logs">
+        <section class="tabs">
+          <button v-for="(name,i) in tabs" :key="name" :class="{active:tab===i}" @click="showTab(i)">{{ name }}</button>
+          <button class="end" aria-label="切换日志面板" @click="toggle('bottom')">{{ closed('bottom')?'▲':'▼' }}</button>
+        </section>
+        <article v-if="!closed('bottom')">{{ tab===0 ? checkedAt+'　 '+(checking?'正在检测后端…':message) : '暂无记录' }}</article>
+      </div>
     </section>
-    <footer>上次检测 {{ checkedAt }} <button :disabled="checking" @click="check">重新检测</button></footer>
-  </main>
+    <button v-if="closed('right')" class="rail" @click="toggle('right')">◀　属性面板</button>
+    <template v-else>
+      <div class="bar" @pointerdown="drag($event,'right')"></div>
+      <aside>
+        <button class="title" @click="toggle('right')">属性面板 <span>▶</span></button>
+        <article><b class="selected">AGV-01 <small>示意</small></b></article>
+        <h3>车辆模型</h3>
+        <dl><dt>轮廓</dt><dd>矩形</dd><dt>参考点</dt><dd>前轴中心</dd><dt>转向轴</dt><dd>后轴</dd></dl>
+        <h3>实时状态</h3><article>未接入车辆</article>
+      </aside>
+    </template>
+  </section>
+  <footer aria-live="polite"><i :class="{ok:reachable}"></i>{{ checking?'正在检测':reachable?'后端已连接':'后端未连接' }}
+    <span>{{ checking?'':message }}</span><span class="spacer"></span>上次检测 {{ checkedAt }}
+    <button :disabled="checking" @click="check">重新检测</button>
+  </footer>
+</main>
 </template>
-
-<style>
-body { margin:0; min-height:100vh; display:grid; place-items:center; background:#f1f5f9; color:#192f45; font:15px system-ui,"Microsoft YaHei",sans-serif }
-main { width:min(460px,80vw); padding:clamp(18px,4vw,34px); background:white; border:1px solid #dce5ed; border-radius:16px; box-shadow:0 12px 45px #2439590a }
-header,footer { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:13px; color:#52687b }
-strong { font-size:21px; color:#1257ac; letter-spacing:-.6px }
-section { padding:36px 0; margin:20px 0; border-block:1px solid #e5ebf2 }
-small,p { color:#52687b }
-h1 { font-size:26px; display:flex; align-items:center; gap:14px; margin:12px 0 }
-i { width:12px; height:12px; border-radius:50%; background:#d16223 }
-.ok { background:#07966c; box-shadow:0 0 0 5px #def6ee }
-.pending { background:#869bb1 }
-p { margin:0 }
-button { background:#165fc0; color:white; padding:10px 16px; border:0; border-radius:7px; cursor:pointer }
-button:hover { background:#09468d }
-button:disabled { opacity:.65 }
-</style>
