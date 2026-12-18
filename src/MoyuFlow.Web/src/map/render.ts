@@ -1,3 +1,4 @@
+import { ruler } from './metrics'
 import type { Camera } from './Camera'
 
 // 旧示意图以 20 个绘图单位表示 1 m，向下为正，仅用于离线预览。
@@ -19,8 +20,9 @@ export function render(el: HTMLCanvasElement, view: Camera, layers: boolean[]) {
     // 用视口外接圆覆盖任意旋转角，网格始终对齐世界原点。
     const r = Math.hypot(w,h)/(2*k)
     const x = view.center.x*20, y = -view.center.y*20
-    for (const step of [20,100]) {
-      c.strokeStyle = step === 20 ? '#e7edf4' : '#d6e1ee'
+    const minor = ruler(view.scale)*20/5
+    for (const step of [minor,minor*5]) {
+      c.strokeStyle = step === minor ? '#e7edf4' : '#d6e1ee'
       c.lineWidth = 1/k
       c.beginPath()
       for (let i=Math.ceil((x-r)/step)*step;i<=x+r;i+=step) {

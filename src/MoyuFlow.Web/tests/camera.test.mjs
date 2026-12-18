@@ -25,3 +25,21 @@ test('anchor, inverse and pan at arbitrary rotations and zoom limits',()=>{
     close(v.toScreen(world),q)
   }
 })
+
+import { ruler, overview } from '../src/map/metrics.ts'
+test('ruler stays readable at different scales',()=>{
+  for (const scale of [2,8,20,24,48,90,180,400]) {
+    const pixels = ruler(scale)*scale
+    assert.ok(pixels>=48 && pixels<=120)
+  }
+  assert.equal(ruler(20),5)
+})
+test('overview fits rotated bounds',()=>{
+  for (const a of [0,.5,-1,Math.PI/2]) {
+    const scale = overview(640,300,a)
+    for (const x of [-21,21]) for (const y of [-12,12]) {
+      assert.ok(Math.abs(x*Math.cos(a)-y*Math.sin(a))*scale<=320.001)
+      assert.ok(Math.abs(y*Math.cos(a)+x*Math.sin(a))*scale<=150.001)
+    }
+  }
+})

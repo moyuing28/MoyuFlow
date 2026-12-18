@@ -86,7 +86,7 @@ function showTab(i: number) {
     </template>
     <section class="center" :style="{gridTemplateRows:closed('bottom')?'1fr 34px':'1fr 5px min('+size.bottom+'px,55%)'}">
       <div class="map">
-        <MapPreview :layers="layers"/>
+        <MapPreview :layers="layers" @toggle-grid="layers[0]=!layers[0]"/>
       </div>
       <div v-if="!closed('bottom')" class="bar horizontal" @pointerdown="drag($event,'bottom')"></div>
       <div class="logs">

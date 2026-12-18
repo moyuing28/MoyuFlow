@@ -29,7 +29,7 @@ export class Camera {
   change(zoom: number, angle: number, anchor = {x:0,y:0}) {
     // 补偿变换前后鼠标下的世界坐标差，使任意缩放和旋转共用同一锚点。
     const before = this.toWorld(anchor)
-    this.zoom = Math.max(.4, Math.min(3, zoom))
+    this.zoom = Math.max(Math.min(.4, this.zoom), Math.min(3, zoom))
     this.angle = Math.atan2(Math.sin(angle), Math.cos(angle))
     const after = this.toWorld(anchor)
     this.center.x += before.x - after.x
