@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { onMounted, ref } from 'vue'
 
 const checking = ref(false)
@@ -30,7 +30,6 @@ import { useLayout } from './layout'
 import './style.css'
 const { size, closed, toggle, drag, reset, concentrate } = useLayout()
 const layers = ref([true,true,true,true])
-const zoom = ref(100)
 const tabs = ['运行日志','系统告警','通讯日志','调试控制台']
 const tab = ref(0)
 const menu = ref<HTMLDetailsElement>()
@@ -87,11 +86,7 @@ function showTab(i: number) {
     </template>
     <section class="center" :style="{gridTemplateRows:closed('bottom')?'1fr 34px':'1fr 5px min('+size.bottom+'px,55%)'}">
       <div class="map">
-        <MapPreview :layers="layers" :zoom="zoom/100"/>
-        <small class="caption">演示地图　/　静态预览</small>
-        <div class="zoom"><button @click="zoom=Math.max(40,zoom-10)">−</button>
-          <button title="重置缩放" @click="zoom=100">{{ zoom }}%</button>
-          <button @click="zoom=Math.min(300,zoom+10)">＋</button></div>
+        <MapPreview :layers="layers"/>
       </div>
       <div v-if="!closed('bottom')" class="bar horizontal" @pointerdown="drag($event,'bottom')"></div>
       <div class="logs">

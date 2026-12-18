@@ -1,75 +1,84 @@
-<script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-const props = defineProps<{ layers: boolean[], zoom: number }>()
+﻿<script setup lang="ts">
+import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { Camera, type Point } from './map/Camera'
+import { render } from './map/render'
+const props = defineProps<{ layers: boolean[] }>()
 const canvas = ref<HTMLCanvasElement>()
+const view = reactive(new Camera())
+const dragging = ref(false)
+let drag: {id:number, last:Point} | undefined
 let observer: ResizeObserver
+let frame = 0
 
-// 静态示意图，坐标仅用于排版。折叠面板时保持中心和比例，增加可见范围。
-function draw() {
-  const el = canvas.value!
-  const w = el.clientWidth, h = el.clientHeight, d = devicePixelRatio
-  el.width = Math.round(w*d)
-  el.height = Math.round(h*d)
-  const c = el.getContext('2d')!
-  const k = props.zoom * Math.min(innerWidth / 1520, innerHeight / 940)
-  c.setTransform(d*k,0,0,d*k,w*d/2,h*d/2)
-  const [grid, nodes, roads, car] = props.layers
-  if (grid) {
-    for (const step of [20,100]) {
-      c.strokeStyle = step === 20 ? '#e7edf4' : '#d6e1ee'
-      c.lineWidth = 1/k
-      const x = w/k/2, y = h/k/2
-      c.beginPath()
-      for (let i = Math.ceil(-x/step)*step; i<x; i+=step) { c.moveTo(i,-y); c.lineTo(i,y) }
-      for (let j = Math.ceil(-y/step)*step; j<y; j+=step) { c.moveTo(-x,j); c.lineTo(x,j) }
-      c.stroke()
-    }
-  }
-  const blue = '#1768ec'
-  if (roads) {
-    c.lineWidth = 3
-    c.strokeStyle = '#829bb9'
-    c.beginPath()
-    c.roundRect(-380,-190,760,380,62)
-    c.stroke()
-    c.stroke(new Path2D('M-380 0 C-330 0 -340 90 -280 90 H280 C340 90 330 0 380 0'))
-    c.lineWidth = 5
-    c.strokeStyle = blue
-    c.stroke(new Path2D('M-380 0 C-330 0 -340 -40 -280 -40 H280'))
-    c.strokeStyle = '#829bb9'
-    c.lineWidth = 3
-    c.stroke(new Path2D('M280 -40 C340 -40 330 0 380 0'))
-    for (const [x,y,a] of [[-150,-190,0],[150,-190,0],[380,-100,1],[-380,-100,-1],[150,190,2],[-150,190,2],[-140,90,0],[-70,-40,0],[210,-40,0]]) {
-      c.save(); c.translate(x,y); c.rotate(a*Math.PI/2)
-      if (y === -40) c.strokeStyle = blue
-      c.stroke(new Path2D('M-5 -7 L4 0 L-5 7')); c.restore()
-    }
-  }
-  c.font = '600 17px Segoe UI'
-  c.textAlign = 'center'
-  if (nodes) {
-    for (const [i,x] of [-280,0,280].entries()) {
-      for (const [id,y] of [['A',-190],['B',i===1 ? 90 : -40]] as const) {
-        c.lineWidth = 3; c.strokeStyle = blue; c.fillStyle = 'white'
-        c.beginPath(); c.arc(x,y,9,0,Math.PI*2); c.fill(); c.stroke()
-        c.fillStyle = '#20324a'; c.fillText(id+'0'+(i+1),x,y-19)
-      }
-    }
-  }
-  if (car) {
-    c.fillStyle = '#182d48'; c.fillText('AGV-01',80,-67)
-    c.fillStyle = '#ffcf26'; c.strokeStyle = '#926509'; c.lineWidth = 2
-    c.fillRect(38,-55,84,30); c.strokeRect(38,-55,84,30)
-    c.beginPath(); c.arc(106,-40,8,0,Math.PI*2)
-    c.fillStyle = '#112e60'; c.strokeStyle = 'white'; c.fill(); c.stroke()
-  }
+function schedule() {
+  if (frame) return
+  frame = requestAnimationFrame(() => {
+    frame = 0
+    render(canvas.value!, view, props.layers)
+  })
+}
+function position(e: MouseEvent) {
+  const r = canvas.value!.getBoundingClientRect()
+  return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2}
+}
+function wheel(e:WheelEvent) {
+  const delta = e.deltaY || e.deltaX
+  if (!delta || drag) return
+  // 部分浏览器在 Shift 按下时将滚轮量转到水平轴。
+  const steps = -Math.sign(delta)*Math.min(1,Math.abs(delta)/(e.deltaMode ? 1 : 100))
+  if (e.shiftKey) view.change(view.zoom,view.angle+steps*Math.PI/36,position(e))
+  else view.change(view.zoom*1.12**steps,view.angle,position(e))
+}
+function start(e:PointerEvent) {
+  if (e.button !== 1 || drag) return
+  // 阻止中键启动浏览器自动滚动，只在画布内接管平移。
+  e.preventDefault()
+  canvas.value!.setPointerCapture(e.pointerId)
+  drag = {id:e.pointerId,last:position(e)}
+}
+function move(e:PointerEvent) {
+  if (drag?.id !== e.pointerId) return
+  const p = position(e)
+  if (!dragging.value && Math.hypot(p.x-drag.last.x,p.y-drag.last.y)<=4) return
+  dragging.value = true
+  view.pan(drag.last,p)
+  drag.last = p
+}
+function stop() {
+  drag = undefined
+  dragging.value = false
+}
+function resize() {
+  view.baseScale = 20*Math.min(innerWidth/1520,innerHeight/940)
+  schedule()
 }
 onMounted(() => {
-  observer = new ResizeObserver(draw)
+  observer = new ResizeObserver(schedule)
   observer.observe(canvas.value!)
-  window.addEventListener('resize', draw)
+  window.addEventListener('resize',resize)
+  resize()
 })
-onUnmounted(() => { observer.disconnect(); window.removeEventListener('resize', draw) })
-watch(props,draw,{deep:true})
+onUnmounted(() => {
+  observer.disconnect()
+  window.removeEventListener('resize',resize)
+  cancelAnimationFrame(frame)
+})
+watch([view,props],schedule,{deep:true})
 </script>
-<template><canvas ref="canvas" tabindex="0" aria-label="离线地图示意图" /></template>
+<template>
+  <canvas ref="canvas" tabindex="0" aria-label="离线地图示意图"
+    :style="{cursor:dragging?'grabbing':'crosshair'}"
+    @contextmenu.prevent @auxclick.middle.prevent @pointerdown="start" @pointermove="move"
+    @lostpointercapture="stop" @pointercancel="stop" @wheel.prevent="wheel"/>
+  <small class="caption">静态预览 · 中键拖动平移 · 滚轮缩放 · Shift + 滚轮旋转</small>
+  <div class="zoom">
+    <button title="恢复初始视图" @click="view.center={x:0,y:0};view.change(1,0)">复位</button>
+    <button title="重置旋转" @click="view.change(view.zoom,0)">{{ Math.round(view.angle*180/Math.PI) }}°</button>
+    <button title="缩小" @click="view.change(view.zoom-.1,view.angle)">−</button>
+    <button title="重置缩放" @click="view.change(1,view.angle)">{{ Math.round(view.zoom*100) }}%</button>
+    <button title="放大" @click="view.change(view.zoom+.1,view.angle)">＋</button>
+  </div>
+</template>
+<style scoped>
+.caption { pointer-events:none; user-select:none }
+</style>
