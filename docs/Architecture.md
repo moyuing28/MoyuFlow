@@ -2,6 +2,8 @@
 
 当前已实现 ASP.NET Core 本机服务、Vue 监控框架和 Canvas 2D 静态预览。示意车辆统一用矩形和一个坐标点表示，车体绕该点绘制旋转。本例前轮固定、后轮转向，参考点为前轴中心。示意图使用排版坐标，不用于导航。开发时浏览器访问 5173，Vite 将 /api 请求转给 5180 上的后端。以下是逐步落地的设计，初期用目录分模块。
 
+P-02 发布时，Server 工程的 PublishVue 目标执行 npm run build，将 dist 复制到发布目录的 wwwroot。Program.cs 以程序目录定位资源。发布模式下浏览器访问 5180 的根路径加载 Vue，再同源请求 /api/health。缺少 index.html 时根路径显示启动状态，两种模式均保留 /status。后续桌面端将以独立进程启动 Server。
+
 ## 已选技术路线（待实现）
 
 - 浏览器和后续 WPF + WebView2 桌面端共用 Vue 3 + TypeScript 页面。Canvas 2D 绘制工程地图、车辆和算法调试图形。前端负责视图变换、点选和编辑预览，通过 HTTP API 提交请求。

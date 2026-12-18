@@ -1,10 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <NoDefaultLaunchSettingsFile>True</NoDefaultLaunchSettingsFile>
   </PropertyGroup>
 
+  <!-- 仅发布时构建前端，普通 dotnet build 不依赖 Node.js。 -->
+  <Target Name="PublishVue" AfterTargets="ComputeFilesToPublish">
+    <PropertyGroup>
+      <WebProject>$(MSBuildProjectDirectory)/../MoyuFlow.Web</WebProject>
+    </PropertyGroup>
+    <Exec WorkingDirectory="$(WebProject)" Command="npm run build" StdOutEncoding="utf-8" />
+    <Error Condition="!Exists('$(WebProject)/dist/index.html')" Text="Vue 构建缺少 dist/index.html" />
+    <ItemGroup>
+      <VueFile Include="$(WebProject)/dist/**/*" />
+      <ResolvedFileToPublish Include="@(VueFile)">
+        <RelativePath>wwwroot/%(VueFile.RecursiveDir)%(VueFile.Filename)%(VueFile.Extension)</RelativePath>
+        <CopyToPublishDirectory>Always</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
 </Project>
