@@ -42,17 +42,19 @@ dotnet publish src/MoyuFlow.Server -c Release -o artifacts/P02/Server
 
 发布时自动构建 Vue 并复制到 Server 的 wwwroot。运行时只需 ASP.NET Core 10 运行时和完整发布目录，无需 Node.js 或 web.cmd。打开[监控页](http://127.0.0.1:5180/)，检查[状态页](http://127.0.0.1:5180/status)及[健康接口](http://127.0.0.1:5180/api/health)。按 Ctrl+C 退出。修改前端后需重新发布。自包含绿色包仍待实现。
 
-## Windows 桌面启动（P-04）
+## Windows 桌面启动（P-05）
 
 需要 .NET 10 桌面和 ASP.NET Core 运行时、WebView2 Runtime。先安装前端依赖，在仓库根目录发布两个工程。更新前端或后端后重新发布 Server。
 
 ```powershell
-dotnet publish src/MoyuFlow.Desktop -c Release -o artifacts/P04
-dotnet publish src/MoyuFlow.Server -c Release -o artifacts/P04/Server
+dotnet publish src/MoyuFlow.Desktop -c Release -o artifacts/P05
+dotnet publish src/MoyuFlow.Server -c Release -o artifacts/P05/Server
 .\artifacts\P04\MoyuFlow.Desktop.exe
 ```
 
-日常直接双击 artifacts/P04/MoyuFlow.Desktop.exe。桌面端从自身目录下的 Server 子目录启动隐藏服务，普通 Debug 构建不会自动准备这个目录。无需运行 run.cmd 或 web.cmd。若 5180 被占用，请先自行停止冲突服务，再点击“重新加载”。手动启动的服务不会被接管或终止。
+日常直接双击 artifacts/P05/MoyuFlow.Desktop.exe。桌面端从自身目录下的 Server 子目录启动隐藏服务，普通 Debug 构建不会自动准备这个目录。无需运行 run.cmd 或 web.cmd。若 5180 被占用，请先自行停止冲突服务，再点击“重新加载”。手动启动的服务不会被接管或终止。
+
+启动页和标题栏显示桌面版本，版本号由 MoyuFlow.Desktop.csproj 的 Version 定义。移动或缩放窗口后关闭并重新打开，确认位置、尺寸和最大化状态恢复。需要重置时，退出程序后删除 %LOCALAPPDATA%\MoyuFlow\window.json 即可，不影响地图面板布局。
 
 验证窗口显示“后端已连接”和“离线模式”。再次双击应回到已有窗口。关闭窗口后检查本次 Server 已退出。若子进程意外退出，可点击“重新加载”恢复。完整免安装包在 P-06 制作。
 
@@ -78,7 +80,7 @@ build.cmd 仅编译 .NET 工程。前端构建及代码入口见[前端说明](s
 
 ## 开发进度
 
-**接续位置**　03-2 已完成。Windows 离线演示包已完成 P-04 独立后端进程管理，下一步 P-05 完善桌面体验。打包验收后从 03-3 恢复，详见[开发路线](docs/Roadmap.md)。
+**接续位置**　03-2 已完成。Windows 离线演示包已完成 P-05 桌面体验完善，下一步 P-06 一键离线打包。打包验收后从 03-3 恢复，详见[开发路线](docs/Roadmap.md)。
 
 2026-12-18 已记录[地图操作与坐标约定](docs/MapInteraction.md)，包括鼠标手势、地图下方操作栏、属性编辑和道路连接规则，具体实现进度见该文档。
 

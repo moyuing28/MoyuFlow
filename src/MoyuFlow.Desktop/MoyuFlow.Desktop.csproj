@@ -6,9 +6,14 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <Version>0.1.0-dev</Version>
+    <Product>MoyuFlow</Product>
+    <Description>MoyuFlow 离线运行监控</Description>
+    <ApplicationIcon>MoyuFlow.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
+    <Resource Include="MoyuFlow.ico" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
   </ItemGroup>
 

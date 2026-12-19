@@ -10,6 +10,8 @@ P-04 由 App.xaml.cs 通过 Windows 会话内的命名事件通知已有窗口�
 
 仅桌面子进程设置 MOYUFLOW_DESKTOP_CHILD=1。桌面端关闭标准输入写端时，Server 读到 EOF 后请求正常停止。正常退出最多等待 3 秒，超时只终止本次创建的进程。桌面端崩溃时由系统关闭管道。手动启动的 Server 不监视管道，未来正式调度服务继续独立运行。
 
+P-05 由 MainWindow 在窗口句柄创建后调用 WindowPlacement.Restore，关闭前调用 Save。窗口的普通矩形使用 Windows 工作区坐标，通过 GetWindowPlacement 和 SetWindowPlacement 成对读写，保存在 %LOCALAPPDATA%\MoyuFlow\window.json。最小化状态不跨启动保留。WebView2 中的面板布局仍由 Vue 管理。
+
 ## 已选技术路线（待实现）
 
 - 浏览器和后续 WPF + WebView2 桌面端共用 Vue 3 + TypeScript 页面。Canvas 2D 绘制工程地图、车辆和算法调试图形。前端负责视图变换、点选和编辑预览，通过 HTTP API 提交请求。

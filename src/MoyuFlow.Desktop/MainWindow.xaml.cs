@@ -1,4 +1,6 @@
 using System.IO;
+using System.Reflection;
+using System.ComponentModel;
 using System.Windows;
 using Microsoft.Web.WebView2.Core;
 
@@ -14,12 +16,18 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        var version = typeof(MainWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
+            .InformationalVersion.Split('+')[0];
+        VersionLabel.Text = $"离线演示  ·  v{version}";
+        Title += $"  ·  v{version}";
+        SourceInitialized += (_, _) => WindowPlacement.Restore(this);
         server.Disconnected += () => ShowError("后端意外退出，请重新加载。");
     }
 
     private async void LoadMonitor(object sender, RoutedEventArgs e)
     {
         Retry.Visibility = Visibility.Collapsed;
+        Loading.Visibility = Visibility.Visible;
         Message.Text = "正在启动本机离线服务…";
         try { await server.StartAsync(); }
         catch (Exception ex)
@@ -83,10 +91,17 @@ public partial class MainWindow : Window
 
     private void ShowError(string text)
     {
+        Loading.Visibility = Visibility.Collapsed;
         Browser.Visibility = Visibility.Hidden;
         Notice.Visibility = Visibility.Visible;
         Message.Text = text;
         Retry.Visibility = Visibility.Visible;
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        if (!e.Cancel) WindowPlacement.Save(this);
     }
 
     protected override void OnClosed(EventArgs e)
