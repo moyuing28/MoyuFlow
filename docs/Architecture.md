@@ -18,6 +18,8 @@ P-06 的 publish.cmd 调用 publish.ps1，为 Desktop 和 Server 分别发布 wi
 
 P-09 发布入口为 publish.cmd → publish.ps1。build/TemporaryBuild.ps1 为每次执行创建独立临时目录，脚本在其中校验两端版本、生成发布记录并压缩，完成后将交付目录整体移入 releases。清理仅针对本次创建的临时目录。tests 下的构建回归测试使用同一机制，不消耗正式编号。
 
+P-10 通过 publish.ps1 -Edition Setup 选择依赖系统运行时的发布模式，复用版本分配、前端构建、文件检查与临时目录清理。build/Installer.ps1 定位 ISCC.exe，并校验来自 [Inno Setup 官方翻译页](https://jrsoftware.org/inno-setup/translations) 的简体中文资源。installer/MoyuFlow.iss 使用固定 AppId MoyuFlow.Desktop，版本号只用于显示和文件标识。默认安装到所有用户的 Program Files，测试可传 /CURRENTUSER。安装目录保留 Server 子目录，省略 offline.txt 和固定内核，由桌面端选择系统 WebView2。
+
 ## 已选技术路线（待实现）
 
 - 浏览器和后续 WPF + WebView2 桌面端共用 Vue 3 + TypeScript 页面。Canvas 2D 绘制工程地图、车辆和算法调试图形。前端负责视图变换、点选和编辑预览，通过 HTTP API 提交请求。

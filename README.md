@@ -76,9 +76,17 @@ dotnet publish src/MoyuFlow.Server -c Release -o artifacts/P05/Server
 
 发布和版本测试各自使用 artifacts/temp 下的独立目录，正常完成或脚本抛错时清理本次目录。强制中断可能留下残余。artifacts/cache 和历史发布包保留。可运行 `powershell.exe -NoProfile -File tests/Test-TemporaryBuild.ps1` 验证清理逻辑。独立 MQTT 实验仍在 experiments 下。
 
-## 在线安装版（计划中）
+## 中文安装版（P-10）
 
-后续将支持单独或同时生成绿色版和在线安装版，安装包命名示例为 MoyuFlow-v0.1.0.2-Setup.exe。首次安装可选择其他盘，覆盖升级沿用原目录。桌面快捷方式、开始菜单和 Windows 应用名称统一为 MoyuFlow。详细规则见[开发路线](docs/Roadmap.md)。
+构建机另需 Inno Setup 6（已验证 6.7.3），可运行 `winget install --id JRSoftware.InnoSetup --exact`。在仓库根目录执行以下命令。首次下载简体中文语言文件需要联网，校验后缓存到 artifacts/cache。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\publish.ps1 -Edition Setup
+```
+
+输出示例为 artifacts/releases/时间戳/MoyuFlow-v0.1.0.4-Setup.exe 和 version.txt。双击 publish.cmd 仍默认生成绿色版。安装版仅包含应用程序和前端资源，目标电脑需预装 x64 的 .NET 10 桌面运行时、ASP.NET Core 10 运行时和 WebView2 Runtime。缺少运行时的自动安装安排在 P-11。
+
+先关闭运行中的软件。双击安装程序默认请求管理员权限，安装到 Program Files 下的 MoyuFlow，可选择其他盘的独立空目录。可选创建桌面快捷方式及安装后启动。开始菜单、快捷方式和已安装应用名称均为 MoyuFlow。可从 Windows 设置卸载。当前用于全新安装测试，升级保护、卸载选项及发布菜单分别计划在 P-12 至 P-14 完成。暂不注册工程文件关联。
 
 ## 从哪里读代码
 
@@ -108,7 +116,7 @@ build.cmd 仅编译 .NET 工程。前端构建及代码入口见[前端说明](s
 
 ## 开发进度
 
-**接续位置**　03-2 已完成。Windows 发布已完成 P-09 统一发布标识和临时目录管理，下一步 P-10 制作中文安装向导。P-15 验收后恢复 03-3 对象选择与属性联动，详见[开发路线](docs/Roadmap.md)。
+**接续位置**　03-2 已完成。Windows 发布已完成 P-10 中文安装向导，下一步 P-11 运行时检测和自动安装。P-15 验收后恢复 03-3 对象选择与属性联动，详见[开发路线](docs/Roadmap.md)。
 
 2026-12-18 已记录[地图操作与坐标约定](docs/MapInteraction.md)，包括鼠标手势、地图下方操作栏、属性编辑和道路连接规则，具体实现进度见该文档。
 
