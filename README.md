@@ -58,9 +58,22 @@ dotnet publish src/MoyuFlow.Server -c Release -o artifacts/P05/Server
 
 验证窗口显示“后端已连接”和“离线模式”。再次双击应回到已有窗口。点击右上角 × 后，输入弹窗提示的 409666，按回车或点击“确认”退出并停止本次 Server。点击“取消”、按 Esc 或关闭弹窗可继续使用。此公开口令仅用于防误关。若子进程意外退出，可点击“重新加载”恢复。完整免安装包见 P-06。
 
+## 统一发布菜单（P-14）
+
+双击 publish.cmd，查看基础版本与已分配构建号。输入数字后按回车。
+
+| 选择 | 发行包 | PowerShell 命令 |
+|---|---|---|
+| 1 | 绿色离线版 | `.\publish.ps1 -Edition Portable` |
+| 2 | 标准安装版 | `.\publish.ps1 -Edition Setup` |
+| 3 | 同时生成两种发行包 | `.\publish.ps1 -Edition Both` |
+| 0 | 退出，不分配编号 | |
+
+选 3 时需同时满足两种构建环境要求。两个包共用一次构建编号、构建时间和前端资源。全部成功后在 artifacts/releases/时间戳/ 生成 ZIP、安装 EXE 和汇总 version.txt，各包内部保留各自的版本记录。用 `.\tests\Test-ReleasePair.ps1 -Directory 发布目录路径` 核对双包版本。直接执行 publish.ps1 默认仍为绿色版。
+
 ## Windows x64 离线打包（P-06）
 
-构建机准备上述开发环境，首次发布需联网。双击 publish.cmd，或在仓库根目录用 PowerShell 运行 .\publish.ps1。缺少 Vite 时脚本会执行 npm ci，前端锁文件变化后应先重新执行 npm ci。脚本检查固定内核缓存，分别发布两个自包含程序，Server 发布时自动构建 Vue。首次下载约 437 MB，后续复用 artifacts/cache。每次发布创建新目录，预留约 3 GB 空间。
+构建机准备上述开发环境，首次发布需联网。双击 publish.cmd 选择 1，或在仓库根目录用 PowerShell 运行 .\publish.ps1。缺少 Vite 时脚本会执行 npm ci，前端锁文件变化后应先重新执行 npm ci。脚本检查固定内核缓存，分别发布两个自包含程序，Server 发布时自动构建 Vue。首次下载约 437 MB，后续复用 artifacts/cache。每次发布创建新目录，预留约 3 GB 空间。
 
 只分发 artifacts/releases/时间戳/MoyuFlow-v四段版本号-Portable.zip。将 ZIP 从 U 盘复制到目标 Windows x64 电脑，完整解压到本地可写目录，双击 MoyuFlow/MoyuFlow.Desktop.exe。保留 offline.txt、Server 和 WebView2Runtime。无需安装开发工具或启动其他服务。验收时断网检查离线状态、地图缩放、退出后进程清理。Windows 10 的固定版运行时有额外目录权限要求，见[微软分发说明](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)。维护者已确认跨电脑验证成功。
 
@@ -84,15 +97,21 @@ dotnet publish src/MoyuFlow.Server -c Release -o artifacts/P05/Server
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\publish.ps1 -Edition Setup
 ```
 
-输出示例为 artifacts/releases/时间戳/MoyuFlow-v0.1.0.4-Setup.exe 和 version.txt。双击 publish.cmd 仍默认生成绿色版。安装版使用系统运行时。P-11 在复制应用文件前检查 x64 .NET 10 桌面运行时、ASP.NET Core 10 和 WebView2，已满足时跳过下载。缺少时请以管理员身份运行安装程序并保持联网，向导会下载、校验、静默安装并复查。若提示重启，请重启后重新运行安装程序。网络受限时可改用绿色离线版。卸载 MoyuFlow 不会删除共享运行时。
+输出示例为 artifacts/releases/时间戳/MoyuFlow-v0.1.0.4-Setup.exe 和 version.txt。双击 publish.cmd 选择 2 也可单独生成安装版。安装版使用系统运行时。P-11 在复制应用文件前检查 x64 .NET 10 桌面运行时、ASP.NET Core 10 和 WebView2，已满足时跳过下载。缺少时请以管理员身份运行安装程序并保持联网，向导会下载、校验、静默安装并复查。若提示重启，请重启后重新运行安装程序。网络受限时可改用绿色离线版。卸载 MoyuFlow 不会删除共享运行时。
 
-先关闭运行中的软件。双击安装程序默认请求管理员权限，安装到 Program Files 下的 MoyuFlow，可选择其他盘的独立空目录。可选创建桌面快捷方式及安装后启动。开始菜单、快捷方式和已安装应用名称均为 MoyuFlow。可从 Windows 设置卸载。卸载选项及发布菜单分别计划在 P-13 和 P-14 完成。暂不注册工程文件关联。
+先关闭运行中的软件。双击安装程序默认请求管理员权限，安装到 Program Files 下的 MoyuFlow，可选择其他盘的独立空目录。可选创建桌面快捷方式及安装后启动。开始菜单、快捷方式和已安装应用名称均为 MoyuFlow。暂不注册工程文件关联。
 
 ## 覆盖升级与修复（P-12）
 
 正常退出已安装的 MoyuFlow 后，双击新版安装程序，核对新旧版本及原安装目录，确认后继续。新版沿用原目录，同版本重装可修复缺失的程序文件。升级保留用户配置和工程文件。请将客户工程保存在安装目录之外。若首次安装使用 /CURRENTUSER，后续安装需沿用相同范围。
 
 从 0.1.0.6 起，安装器发现系统登记的版本更高时会阻止降级。此前发出的旧安装包没有该检查，请勿用它们覆盖新版。绿色版独立使用，不能作为安装版的升级目录。
+
+## 卸载与用户设置（P-13）
+
+先正常退出软件，从 Windows 已安装的应用或开始菜单的“卸载 MoyuFlow”启动卸载。安装目录中的桌面端或后端文件被占用时，退出相关程序后重试。卸载会移除程序和快捷方式，保留工程文件和共享运行时。
+
+程序卸载后，如存在用户数据，默认选择“否”保留设置。选择“是”会清理弹窗路径下的窗口设置、面板布局及指定浏览器缓存，同一账户的绿色版也会受影响。静默卸载或检测到同一会话有绿色版运行时保留设置。使用其他管理员身份卸载时，请先核对弹窗中的用户目录。
 
 ## 从哪里读代码
 
@@ -122,7 +141,7 @@ build.cmd 仅编译 .NET 工程。前端构建及代码入口见[前端说明](s
 
 ## 开发进度
 
-**接续位置**　03-2 已完成。Windows 发布已完成 P-12 覆盖升级与修复，下一步 P-13 完善卸载和用户数据保留。P-15 验收后恢复 03-3 对象选择与属性联动，详见[开发路线](docs/Roadmap.md)。
+**接续位置**　03-2 已完成。Windows 发布已完成 P-14 统一发布菜单，下一步 P-15 安装版验收。P-15 验收后恢复 03-3 对象选择与属性联动，详见[开发路线](docs/Roadmap.md)。
 
 2026-12-18 已记录[地图操作与坐标约定](docs/MapInteraction.md)，包括鼠标手势、地图下方操作栏、属性编辑和道路连接规则，具体实现进度见该文档。
 

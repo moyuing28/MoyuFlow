@@ -14,7 +14,7 @@ function Save-ReleaseNumber([string]$Path, [int]$Number) {
     [IO.File]::Delete("$temp.bak")
 }
 
-function New-ReleaseVersion([string]$Root, [string]$SharedCounter) {
+function Get-VersionPrefix([string]$Root) {
     $props = [xml][IO.File]::ReadAllText((Join-Path $Root 'src/Directory.Build.props'))
     $prefix = [string]$props.Project.PropertyGroup.MoyuFlowVersion
     if ($prefix -notmatch '^(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$' -or
@@ -22,6 +22,11 @@ function New-ReleaseVersion([string]$Root, [string]$SharedCounter) {
         throw "Invalid MoyuFlowVersion: $prefix"
     }
 
+    return $prefix
+}
+
+function New-ReleaseVersion([string]$Root, [string]$SharedCounter) {
+    $prefix = Get-VersionPrefix $Root
     $localPath = Join-Path $Root 'build/last-build.txt'
     $counter = $localPath
     if ($SharedCounter) { $counter = (Get-Item -LiteralPath $SharedCounter -ErrorAction Stop).FullName }

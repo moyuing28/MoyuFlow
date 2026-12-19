@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <!-- 仅发布时构建前端，普通 dotnet build 不依赖 Node.js。 -->
-  <Target Name="PublishVue" AfterTargets="ComputeFilesToPublish">
+  <Target Name="PublishVue" AfterTargets="ComputeFilesToPublish" Condition="'$(ReusePublishedVue)' != 'true'">
     <PropertyGroup>
       <WebProject>$(MSBuildProjectDirectory)/../MoyuFlow.Web</WebProject>
     </PropertyGroup>

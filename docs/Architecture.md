@@ -28,6 +28,10 @@ P-12 的 installer/Upgrade.iss 使用固定 AppId 对应的 Windows 卸载记录
 
 在未安装 MoyuFlow 的测试账户运行 tests/Test-Upgrade.ps1 -Previous 旧版安装包路径 -Current 新版安装包路径。脚本需要 Inno Setup、已缓存的中文资源和系统运行时，使用当前用户的真实安装记录和临时目录，结束时卸载测试副本。低版本测试包由当前安装脚本编译。
 
+P-13 由 installer/Uninstall.iss 检查程序占用，程序卸载后再询问是否清理个人设置。installer/UserSettings.iss 仅处理当前卸载账户的 window.json 及 WebView2/EBWebView/Default 下指定存储和缓存目录，跳过链接、目录联接和 .mfp 文件。其他配置目录、用户工程和共享运行时不纳入清理。tests/UserSettingsCheck.iss 在临时目录验证清理边界，tests/Test-Upgrade.ps1 的目标安装包需为 P-13 或更高版本。
+
+P-14 由 publish.cmd 进入 publish.ps1 的 Menu 模式，命令行也可指定 Portable、Setup 或 Both。双包发布在循环外分配版本，先构建安装版，再通过 ReusePublishedVue 跳过第二次前端编译，把安装版的 wwwroot 复制到绿色版。两种发布目录隔离，全部成功后才将交付目录移入 releases。
+
 ## 已选技术路线（待实现）
 
 - 浏览器和后续 WPF + WebView2 桌面端共用 Vue 3 + TypeScript 页面。Canvas 2D 绘制工程地图、车辆和算法调试图形。前端负责视图变换、点选和编辑预览，通过 HTTP API 提交请求。
