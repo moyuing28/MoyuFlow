@@ -51,6 +51,15 @@ Invoke-TemporaryBuild {
         $sentinel = "$dest\sample.mfp"
         Set-Content $sentinel 'unchanged'
         Invoke-SetupTest $Current "$root\wrong" 'upgrade' 0
+        $link = Join-Path $menu '卸载 MoyuFlow.lnk'
+        $target = (New-Object -ComObject WScript.Shell).CreateShortcut($link).TargetPath
+        if ($target -ne "$dest\unins000.exe") { throw 'Missing uninstall shortcut' }
+        $busy = [IO.File]::Open($server, 'Open', 'Read', 'Read')
+        try {
+            $blocked = Start-Process $target -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -WindowStyle Hidden -Wait -PassThru
+            if ($blocked.ExitCode -eq 0 -or !(Test-Path $key)) { throw 'Uninstall was not blocked' }
+            Write-Host 'Uninstall shortcut and busy check passed'
+        } finally { $busy.Dispose() }
         if ((Test-Path "$root\wrong") -or (Get-ItemProperty $key).DisplayVersion -ne $version -or
             (Get-Item $server).VersionInfo.FileVersion -ne $version) { throw 'Upgrade mismatch' }
         # 只移走测试副本的入口页，验证同版能补回。
@@ -67,6 +76,10 @@ Invoke-TemporaryBuild {
         if (Test-Path -LiteralPath $uninstaller) {
             $p = Start-Process $uninstaller -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -WindowStyle Hidden -Wait -PassThru
             if ($p.ExitCode -ne 0 -or (Test-Path $key)) { throw 'Test uninstall failed' }
+            if ((Test-Path $menu) -or (Test-Path $server) -or (Get-Content $sentinel) -ne 'unchanged') {
+                throw 'Uninstall cleanup or project preservation failed'
+            }
+            Write-Host 'Uninstall cleanup and project preservation passed'
         }
     }
 }

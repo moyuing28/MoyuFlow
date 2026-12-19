@@ -41,6 +41,7 @@ Source: "{#Payload}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 
 [Icons]
 Name: "{group}\MoyuFlow"; Filename: "{app}\MoyuFlow.Desktop.exe"
+Name: "{group}\卸载 MoyuFlow"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\MoyuFlow"; Filename: "{app}\MoyuFlow.Desktop.exe"; Tasks: desktopicon
 
 [Run]
@@ -50,3 +51,4 @@ Filename: "{app}\MoyuFlow.Desktop.exe"; Description: "启动 MoyuFlow"; Flags: n
 #include "Detect.iss"
 #include "Prerequisites.iss"
 #include "Upgrade.iss"
+#include "Uninstall.iss"
