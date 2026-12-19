@@ -49,7 +49,13 @@ public partial class MainWindow : Window
                 // U 盘或安装目录可能只读，浏览器缓存和布局记忆按 Windows 用户隔离。
                 var profile = Path.Combine(Environment.GetFolderPath(
                     Environment.SpecialFolder.LocalApplicationData), "MoyuFlow", "WebView2");
-                var env = await CoreWebView2Environment.CreateAsync(userDataFolder: profile);
+                // 离线包必须使用随包内核，避免在开发机上因系统已安装运行时而掩盖漏包。
+                var runtime = Path.Combine(AppContext.BaseDirectory, "WebView2Runtime");
+                var bundled = File.Exists(Path.Combine(AppContext.BaseDirectory, "offline.txt"));
+                if (bundled && !File.Exists(Path.Combine(runtime, "msedgewebview2.exe")))
+                    throw new FileNotFoundException("离线包缺少 WebView2Runtime，请完整解压后重试。");
+                var env = await CoreWebView2Environment.CreateAsync(
+                    browserExecutableFolder: bundled ? runtime : null, userDataFolder: profile);
                 if (closed) return;
                 await Browser.EnsureCoreWebView2Async(env);
                 if (closed) return;

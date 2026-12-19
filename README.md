@@ -4,7 +4,7 @@
 
 ## 新电脑安装开发环境（Windows）
 
-以下步骤面向从源码运行的开发者。当前没有面向操作员的发布包。
+以下步骤面向从源码运行的开发者。离线演示请直接使用下方 P-06 发布包。
 
 1. 安装 Git（也可解压完整源码）、.NET 10 SDK 和带 npm 的 Node.js。本机已验证 SDK 10.0.405、Node.js 26.15.0、npm 11.21.3。可保留 .NET 6。
 2. 重新打开 PowerShell，用 `dotnet --list-sdks`、`dotnet --list-runtimes`、`node -v` 和 `npm.cmd -v` 检查环境。
@@ -56,7 +56,13 @@ dotnet publish src/MoyuFlow.Server -c Release -o artifacts/P05/Server
 
 启动页和标题栏显示桌面版本，版本号由 MoyuFlow.Desktop.csproj 的 Version 定义。移动或缩放窗口后关闭并重新打开，确认位置、尺寸和最大化状态恢复。需要重置时，退出程序后删除 %LOCALAPPDATA%\MoyuFlow\window.json 即可，不影响地图面板布局。
 
-验证窗口显示“后端已连接”和“离线模式”。再次双击应回到已有窗口。点击右上角 × 后，输入弹窗提示的 409666，按回车或点击“确认”退出并停止本次 Server。点击“取消”、按 Esc 或关闭弹窗可继续使用。此公开口令仅用于防误关。若子进程意外退出，可点击“重新加载”恢复。完整免安装包在 P-06 制作。
+验证窗口显示“后端已连接”和“离线模式”。再次双击应回到已有窗口。点击右上角 × 后，输入弹窗提示的 409666，按回车或点击“确认”退出并停止本次 Server。点击“取消”、按 Esc 或关闭弹窗可继续使用。此公开口令仅用于防误关。若子进程意外退出，可点击“重新加载”恢复。完整免安装包见 P-06。
+
+## Windows x64 离线打包（P-06）
+
+构建机准备上述开发环境，首次发布需联网。双击 publish.cmd，或在仓库根目录用 PowerShell 运行 .\publish.ps1。缺少 Vite 时脚本会执行 npm ci，前端锁文件变化后应先重新执行 npm ci。脚本检查固定内核缓存，分别发布两个自包含程序，Server 发布时自动构建 Vue。首次下载约 437 MB，后续复用 artifacts/cache。每次发布创建新目录，预留约 3 GB 空间。
+
+只分发 artifacts/releases/时间戳/MoyuFlow-Demo-win-x64.zip。将 ZIP 从 U 盘复制到目标 Windows x64 电脑，完整解压到本地可写目录，双击 MoyuFlow/MoyuFlow.Desktop.exe。保留 offline.txt、Server 和 WebView2Runtime。无需安装开发工具或启动其他服务。验收时断网检查离线状态、地图缩放、退出后进程清理。Windows 10 的固定版运行时有额外目录权限要求，见[微软分发说明](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)。目标机独立验收仍待 P-07。
 
 ## 从哪里读代码
 
@@ -80,7 +86,7 @@ build.cmd 仅编译 .NET 工程。前端构建及代码入口见[前端说明](s
 
 ## 开发进度
 
-**接续位置**　03-2 已完成。Windows 离线演示包已完成 P-05 桌面体验完善，下一步 P-06 一键离线打包。打包验收后从 03-3 恢复，详见[开发路线](docs/Roadmap.md)。
+**接续位置**　03-2 已完成。Windows 离线演示包已完成 P-06 一键离线打包，下一步 P-07 跨电脑离线验收。打包验收后从 03-3 恢复，详见[开发路线](docs/Roadmap.md)。
 
 2026-12-18 已记录[地图操作与坐标约定](docs/MapInteraction.md)，包括鼠标手势、地图下方操作栏、属性编辑和道路连接规则，具体实现进度见该文档。
 
