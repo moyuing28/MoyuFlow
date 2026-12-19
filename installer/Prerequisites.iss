@@ -12,7 +12,7 @@ begin
   #include "RuntimeSources.iss"
 end;
 
-function PrepareToInstall(var NeedsRestart: Boolean): String;
+function PrepareRuntimes(var NeedsRestart: Boolean): String;
 var
   I, Code: Integer;
   FileName, Params: String;

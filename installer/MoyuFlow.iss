@@ -49,3 +49,4 @@ Filename: "{app}\MoyuFlow.Desktop.exe"; Description: "启动 MoyuFlow"; Flags: n
 [Code]
 #include "Detect.iss"
 #include "Prerequisites.iss"
+#include "Upgrade.iss"

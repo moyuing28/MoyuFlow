@@ -36,3 +36,8 @@ function GetCustomSetupExitCode: Integer;
 begin
   if Count = 3 then Result := 0 else Result := 10;
 end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := PrepareRuntimes(NeedsRestart);
+end;

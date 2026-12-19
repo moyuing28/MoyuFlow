@@ -24,6 +24,10 @@ P-11 由 installer/MoyuFlow.iss 引入 Detect.iss 和 Prerequisites.iss。Prepar
 
 联网测试可在仓库根目录用 ISCC.exe /Oartifacts\temp tests\RuntimeCheck.iss 编译测试向导，运行生成的 RuntimeCheck.exe。测试模拟缺少三项依赖，复用实际下载及校验流程，仅记录安装参数，不执行下载的文件。实际系统检测和运行时安装仍需单独验收。
 
+P-12 的 installer/Upgrade.iss 使用固定 AppId 对应的 Windows 卸载记录读取 DisplayVersion 和 InstallLocation。按安装范围区分当前用户和全机，禁止跨范围复用目录。按四段数值比较版本，交互模式下确认升级或修复，静默安装仍执行降级检查。写入前复查记录和两个程序的文件占用，不强关进程，不清空安装目录。
+
+在未安装 MoyuFlow 的测试账户运行 tests/Test-Upgrade.ps1 -Previous 旧版安装包路径 -Current 新版安装包路径。脚本需要 Inno Setup、已缓存的中文资源和系统运行时，使用当前用户的真实安装记录和临时目录，结束时卸载测试副本。低版本测试包由当前安装脚本编译。
+
 ## 已选技术路线（待实现）
 
 - 浏览器和后续 WPF + WebView2 桌面端共用 Vue 3 + TypeScript 页面。Canvas 2D 绘制工程地图、车辆和算法调试图形。前端负责视图变换、点选和编辑预览，通过 HTTP API 提交请求。
