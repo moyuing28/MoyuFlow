@@ -20,6 +20,10 @@ P-09 发布入口为 publish.cmd → publish.ps1。build/TemporaryBuild.ps1 为�
 
 P-10 通过 publish.ps1 -Edition Setup 选择依赖系统运行时的发布模式，复用版本分配、前端构建、文件检查与临时目录清理。build/Installer.ps1 定位 ISCC.exe，并校验来自 [Inno Setup 官方翻译页](https://jrsoftware.org/inno-setup/translations) 的简体中文资源。installer/MoyuFlow.iss 使用固定 AppId MoyuFlow.Desktop，版本号只用于显示和文件标识。默认安装到所有用户的 Program Files，测试可传 /CURRENTUSER。安装目录保留 Server 子目录，省略 offline.txt 和固定内核，由桌面端选择系统 WebView2。
 
+P-11 由 installer/MoyuFlow.iss 引入 Detect.iss 和 Prerequisites.iss。PrepareToInstall 在写入应用前检查 x64 稳定版 10.0.x 框架和 WebView2 注册信息。全机安装只接受全机 WebView2，当前用户安装也接受用户级 WebView2，缺少 .NET 时需改用管理员安装。下载地址和 SHA256 维护在 RuntimeSources.iss，更新时核对微软签名并同步替换。WebView2 采用在线引导程序，校验的是引导程序本身。下载失败或安装后复查未通过会中止应用安装，已装好的共享组件保留。
+
+联网测试可在仓库根目录用 ISCC.exe /Oartifacts\temp tests\RuntimeCheck.iss 编译测试向导，运行生成的 RuntimeCheck.exe。测试模拟缺少三项依赖，复用实际下载及校验流程，仅记录安装参数，不执行下载的文件。实际系统检测和运行时安装仍需单独验收。
+
 ## 已选技术路线（待实现）
 
 - 浏览器和后续 WPF + WebView2 桌面端共用 Vue 3 + TypeScript 页面。Canvas 2D 绘制工程地图、车辆和算法调试图形。前端负责视图变换、点选和编辑预览，通过 HTTP API 提交请求。

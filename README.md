@@ -84,7 +84,7 @@ dotnet publish src/MoyuFlow.Server -c Release -o artifacts/P05/Server
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\publish.ps1 -Edition Setup
 ```
 
-输出示例为 artifacts/releases/时间戳/MoyuFlow-v0.1.0.4-Setup.exe 和 version.txt。双击 publish.cmd 仍默认生成绿色版。安装版仅包含应用程序和前端资源，目标电脑需预装 x64 的 .NET 10 桌面运行时、ASP.NET Core 10 运行时和 WebView2 Runtime。缺少运行时的自动安装安排在 P-11。
+输出示例为 artifacts/releases/时间戳/MoyuFlow-v0.1.0.4-Setup.exe 和 version.txt。双击 publish.cmd 仍默认生成绿色版。安装版使用系统运行时。P-11 在复制应用文件前检查 x64 .NET 10 桌面运行时、ASP.NET Core 10 和 WebView2，已满足时跳过下载。缺少时请以管理员身份运行安装程序并保持联网，向导会下载、校验、静默安装并复查。若提示重启，请重启后重新运行安装程序。网络受限时可改用绿色离线版。卸载 MoyuFlow 不会删除共享运行时。
 
 先关闭运行中的软件。双击安装程序默认请求管理员权限，安装到 Program Files 下的 MoyuFlow，可选择其他盘的独立空目录。可选创建桌面快捷方式及安装后启动。开始菜单、快捷方式和已安装应用名称均为 MoyuFlow。可从 Windows 设置卸载。当前用于全新安装测试，升级保护、卸载选项及发布菜单分别计划在 P-12 至 P-14 完成。暂不注册工程文件关联。
 
@@ -116,7 +116,7 @@ build.cmd 仅编译 .NET 工程。前端构建及代码入口见[前端说明](s
 
 ## 开发进度
 
-**接续位置**　03-2 已完成。Windows 发布已完成 P-10 中文安装向导，下一步 P-11 运行时检测和自动安装。P-15 验收后恢复 03-3 对象选择与属性联动，详见[开发路线](docs/Roadmap.md)。
+**接续位置**　03-2 已完成。Windows 发布已完成 P-11 运行时检测和按需安装，下一步 P-12 覆盖升级及防降级。P-15 验收后恢复 03-3 对象选择与属性联动，详见[开发路线](docs/Roadmap.md)。
 
 2026-12-18 已记录[地图操作与坐标约定](docs/MapInteraction.md)，包括鼠标手势、地图下方操作栏、属性编辑和道路连接规则，具体实现进度见该文档。
 

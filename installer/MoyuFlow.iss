@@ -31,7 +31,7 @@ Name: "zhCN"; MessagesFile: "{#ChineseFile}"
 
 [Messages]
 SetupWindowTitle=MoyuFlow v{#ReleaseVersion} 安装程序
-WelcomeLabel2=将安装 MoyuFlow v{#ReleaseVersion}。%n%n请先关闭正在运行的 MoyuFlow。本版本需要系统已安装 .NET 10 桌面运行时、ASP.NET Core 10 运行时（均为 x64）和 WebView2 运行时。
+WelcomeLabel2=将安装 MoyuFlow v{#ReleaseVersion}。%n%n请先关闭正在运行的 MoyuFlow。点击安装后将检查 .NET 10 桌面运行时、ASP.NET Core 10 运行时和 WebView2。缺少组件时将联网下载并安装，请保持网络畅通。
 
 [Tasks]
 Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "快捷方式"; Flags: unchecked
@@ -45,3 +45,7 @@ Name: "{autodesktop}\MoyuFlow"; Filename: "{app}\MoyuFlow.Desktop.exe"; Tasks: d
 
 [Run]
 Filename: "{app}\MoyuFlow.Desktop.exe"; Description: "启动 MoyuFlow"; Flags: nowait postinstall skipifsilent runasoriginaluser
+
+[Code]
+#include "Detect.iss"
+#include "Prerequisites.iss"
