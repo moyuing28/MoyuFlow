@@ -12,6 +12,8 @@ P-04 由 App.xaml.cs 通过 Windows 会话内的命名事件通知已有窗口�
 
 P-05 由 MainWindow 在窗口句柄创建后调用 WindowPlacement.Restore，关闭前调用 Save。窗口的普通矩形使用 Windows 工作区坐标，通过 GetWindowPlacement 和 SetWindowPlacement 成对读写，保存在 %LOCALAPPDATA%\MoyuFlow\window.json。最小化状态不跨启动保留。WebView2 中的面板布局仍由 Vue 管理。
 
+MainWindow.OnClosing 先打开 ExitDialog，只有口令正确并确认后才保存窗口位置并进入 OnClosed 清理后端。演示口令在弹窗中公开显示，仅防误操作，不提供权限控制。
+
 ## 已选技术路线（待实现）
 
 - 浏览器和后续 WPF + WebView2 桌面端共用 Vue 3 + TypeScript 页面。Canvas 2D 绘制工程地图、车辆和算法调试图形。前端负责视图变换、点选和编辑预览，通过 HTTP API 提交请求。

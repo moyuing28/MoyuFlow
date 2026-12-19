@@ -101,6 +101,9 @@ public partial class MainWindow : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
+        if (e.Cancel) return;
+        var dialog = new ExitDialog { Owner = this };
+        e.Cancel = dialog.ShowDialog() != true;
         if (!e.Cancel) WindowPlacement.Save(this);
     }
 
