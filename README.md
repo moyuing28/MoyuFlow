@@ -49,12 +49,12 @@ dotnet publish src/MoyuFlow.Server -c Release -o artifacts/P02/Server
 ```powershell
 dotnet publish src/MoyuFlow.Desktop -c Release -o artifacts/P05
 dotnet publish src/MoyuFlow.Server -c Release -o artifacts/P05/Server
-.\artifacts\P04\MoyuFlow.Desktop.exe
+.\artifacts\P05\MoyuFlow.Desktop.exe
 ```
 
 日常直接双击 artifacts/P05/MoyuFlow.Desktop.exe。桌面端从自身目录下的 Server 子目录启动隐藏服务，普通 Debug 构建不会自动准备这个目录。无需运行 run.cmd 或 web.cmd。若 5180 被占用，请先自行停止冲突服务，再点击“重新加载”。手动启动的服务不会被接管或终止。
 
-启动页和标题栏显示桌面版本，版本号由 MoyuFlow.Desktop.csproj 的 Version 定义。移动或缩放窗口后关闭并重新打开，确认位置、尺寸和最大化状态恢复。需要重置时，退出程序后删除 %LOCALAPPDATA%\MoyuFlow\window.json 即可，不影响地图面板布局。
+标题栏仅显示软件名和四段版本号，例如 MoyuFlow v0.1.0.2。版本号与启动页一致，基础版本由 src/Directory.Build.props 定义。移动或缩放窗口后关闭并重新打开，确认位置、尺寸和最大化状态恢复。需要重置时，退出程序后删除 %LOCALAPPDATA%\MoyuFlow\window.json 即可，不影响地图面板布局。
 
 验证窗口显示“后端已连接”和“离线模式”。再次双击应回到已有窗口。点击右上角 × 后，输入弹窗提示的 409666，按回车或点击“确认”退出并停止本次 Server。点击“取消”、按 Esc 或关闭弹窗可继续使用。此公开口令仅用于防误关。若子进程意外退出，可点击“重新加载”恢复。完整免安装包见 P-06。
 
@@ -62,17 +62,23 @@ dotnet publish src/MoyuFlow.Server -c Release -o artifacts/P05/Server
 
 构建机准备上述开发环境，首次发布需联网。双击 publish.cmd，或在仓库根目录用 PowerShell 运行 .\publish.ps1。缺少 Vite 时脚本会执行 npm ci，前端锁文件变化后应先重新执行 npm ci。脚本检查固定内核缓存，分别发布两个自包含程序，Server 发布时自动构建 Vue。首次下载约 437 MB，后续复用 artifacts/cache。每次发布创建新目录，预留约 3 GB 空间。
 
-只分发 artifacts/releases/时间戳/MoyuFlow-Demo-win-x64.zip。将 ZIP 从 U 盘复制到目标 Windows x64 电脑，完整解压到本地可写目录，双击 MoyuFlow/MoyuFlow.Desktop.exe。保留 offline.txt、Server 和 WebView2Runtime。无需安装开发工具或启动其他服务。验收时断网检查离线状态、地图缩放、退出后进程清理。Windows 10 的固定版运行时有额外目录权限要求，见[微软分发说明](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)。维护者已确认跨电脑验证成功。
+只分发 artifacts/releases/时间戳/MoyuFlow-v四段版本号-Portable.zip。将 ZIP 从 U 盘复制到目标 Windows x64 电脑，完整解压到本地可写目录，双击 MoyuFlow/MoyuFlow.Desktop.exe。保留 offline.txt、Server 和 WebView2Runtime。无需安装开发工具或启动其他服务。验收时断网检查离线状态、地图缩放、退出后进程清理。Windows 10 的固定版运行时有额外目录权限要求，见[微软分发说明](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)。维护者已确认跨电脑验证成功。
 
-## 版本化发布与安装版（计划中）
+## 四段式软件版本（P-08）
 
-当前 publish.cmd 仍只生成 MoyuFlow-Demo-win-x64.zip。后续将支持单独或同时生成绿色离线版和在线安装版。同一次发布共用四段式版本号，输出到同一时间戳目录，例如：
+在 `src/Directory.Build.props` 的 `MoyuFlowVersion` 中手动维护前三段（当前 0.1.0）。第四段为构建号，普通 dotnet build 和直接 dotnet publish 使用 0，不占用发布编号。通过 publish.cmd 发布时，脚本从 `build/last-build.txt` 读取上次编号，加一后传给 Desktop 和 Server，并核对两个 EXE 的文件版本。首次正式发布为 0.1.0.1。各段范围为 0～65534。预留后失败允许跳号，请勿回退计数。
 
-- 绿色版 MoyuFlow-v0.1.0.12-Portable.zip
-- 安装版 MoyuFlow-v0.1.0.12-Setup.exe
-- 发布记录 version.txt
+单机发布后将 `build/last-build.txt` 纳入提交，换机前同步最新计数。多机发布时，先用历史最大构建号初始化共享文本文件，再将每台机器的 `MOYUFLOW_BUILD_COUNTER` 环境变量指向该文件的绝对路径。共享目录需支持独占锁和原子替换。不同步的独立副本可能重号。运行 `powershell.exe -NoProfile -File tests/Test-ReleaseVersion.ps1` 可用隔离计数文件验证编号规则。
 
-首次安装可选择其他盘，覆盖升级沿用原目录。桌面快捷方式、开始菜单和 Windows 应用名称统一为 MoyuFlow。详细规则见[开发路线](docs/Roadmap.md)。
+## 发布标识和目录（P-09）
+
+例如发布 0.1.0.2 时，时间戳目录内包含 MoyuFlow-v0.1.0.2-Portable.zip 和 version.txt。ZIP 内的 MoyuFlow 文件夹也带有同一份 version.txt，记录版本、构建时间（含时区）、Git 提交、平台、发行类型和 WebView2 版本。modified 表示发布前有未提交改动。启动页、标题栏和两个 EXE 的文件版本使用相同的四段编号。
+
+发布和版本测试各自使用 artifacts/temp 下的独立目录，正常完成或脚本抛错时清理本次目录。强制中断可能留下残余。artifacts/cache 和历史发布包保留。可运行 `powershell.exe -NoProfile -File tests/Test-TemporaryBuild.ps1` 验证清理逻辑。独立 MQTT 实验仍在 experiments 下。
+
+## 在线安装版（计划中）
+
+后续将支持单独或同时生成绿色版和在线安装版，安装包命名示例为 MoyuFlow-v0.1.0.2-Setup.exe。首次安装可选择其他盘，覆盖升级沿用原目录。桌面快捷方式、开始菜单和 Windows 应用名称统一为 MoyuFlow。详细规则见[开发路线](docs/Roadmap.md)。
 
 ## 从哪里读代码
 
@@ -102,7 +108,7 @@ build.cmd 仅编译 .NET 工程。前端构建及代码入口见[前端说明](s
 
 ## 开发进度
 
-**接续位置**　03-2 已完成。Windows 离线演示包 P-01 至 P-07 已完成，下一步从 P-08 开始统一版本管理并制作在线安装版。P-15 验收后恢复 03-3 对象选择与属性联动，详见[开发路线](docs/Roadmap.md)。
+**接续位置**　03-2 已完成。Windows 发布已完成 P-09 统一发布标识和临时目录管理，下一步 P-10 制作中文安装向导。P-15 验收后恢复 03-3 对象选择与属性联动，详见[开发路线](docs/Roadmap.md)。
 
 2026-12-18 已记录[地图操作与坐标约定](docs/MapInteraction.md)，包括鼠标手势、地图下方操作栏、属性编辑和道路连接规则，具体实现进度见该文档。
 

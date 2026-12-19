@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <MoyuFlowVersion>0.1.0</MoyuFlowVersion>
+    <!-- 0 留给日常开发，正式发布由 publish.ps1 一次分配。 -->
+    <MoyuFlowBuild Condition="'$(MoyuFlowBuild)' == ''">0</MoyuFlowBuild>
+    <Version>$(MoyuFlowVersion).$(MoyuFlowBuild)</Version>
+    <FileVersion>$(Version)</FileVersion>
+    <AssemblyVersion>$(Version)</AssemblyVersion>
+  </PropertyGroup>
+</Project>

@@ -19,7 +19,7 @@ public partial class MainWindow : Window
         var version = typeof(MainWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
             .InformationalVersion.Split('+')[0];
         VersionLabel.Text = $"离线演示  ·  v{version}";
-        Title += $"  ·  v{version}";
+        Title = $"MoyuFlow v{version}";
         SourceInitialized += (_, _) => WindowPlacement.Restore(this);
         server.Disconnected += () => ShowError("后端意外退出，请重新加载。");
     }

@@ -16,6 +16,8 @@ MainWindow.OnClosing 先打开 ExitDialog，只有口令正确并确认后才保
 
 P-06 的 publish.cmd 调用 publish.ps1，为 Desktop 和 Server 分别发布 win-x64 自包含运行时。脚本在新目录检查文件清单，将经 SHA256 校验的固定版 WebView2 解压到 WebView2Runtime。MainWindow 通过 offline.txt 识别离线包并显式指定内核目录。普通开发版继续使用系统运行时。固定版不自动升级，维护时从微软获取新版 CAB，验证微软签名后同步更新脚本的版本、下载地址和哈希。
 
+P-09 发布入口为 publish.cmd → publish.ps1。build/TemporaryBuild.ps1 为每次执行创建独立临时目录，脚本在其中校验两端版本、生成发布记录并压缩，完成后将交付目录整体移入 releases。清理仅针对本次创建的临时目录。tests 下的构建回归测试使用同一机制，不消耗正式编号。
+
 ## 已选技术路线（待实现）
 
 - 浏览器和后续 WPF + WebView2 桌面端共用 Vue 3 + TypeScript 页面。Canvas 2D 绘制工程地图、车辆和算法调试图形。前端负责视图变换、点选和编辑预览，通过 HTTP API 提交请求。

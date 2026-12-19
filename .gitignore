@@ -7,6 +7,8 @@
 node_modules/
 dist/
 artifacts/
+/build/last-build.txt.lock
+/build/last-build.txt.*.tmp*
 .env*
 !.env.example
 appsettings.Local.json
