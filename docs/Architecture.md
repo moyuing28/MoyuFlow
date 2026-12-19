@@ -4,6 +4,8 @@
 
 P-02 发布时，Server 工程的 PublishVue 目标执行 npm run build，将 dist 复制到发布目录的 wwwroot。Program.cs 以程序目录定位资源。发布模式下浏览器访问 5180 的根路径加载 Vue，再同源请求 /api/health。缺少 index.html 时根路径显示启动状态，两种模式均保留 /status。后续桌面端将以独立进程启动 Server。
 
+P-03 桌面入口为 src/MoyuFlow.Desktop/App.xaml。MainWindow 初始化 WebView2，将用户数据保存在 %LOCALAPPDATA%\MoyuFlow\WebView2，仅允许主窗口导航至本机 5180 的 /index.html。Vue 继续通过同源 API 获取离线状态。窗口关闭只释放 WebView2，当前由用户单独启动和停止 Server。
+
 ## 已选技术路线（待实现）
 
 - 浏览器和后续 WPF + WebView2 桌面端共用 Vue 3 + TypeScript 页面。Canvas 2D 绘制工程地图、车辆和算法调试图形。前端负责视图变换、点选和编辑预览，通过 HTTP API 提交请求。

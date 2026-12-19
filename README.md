@@ -29,7 +29,7 @@ Pop-Location
 3. 打开 [启动页](http://127.0.0.1:5180/)，应显示后端已启动。访问 [健康检查](http://127.0.0.1:5180/api/health) 应看到 service 为 MoyuFlow、mode 为 offline。
 4. 回到控制台按 Ctrl+C 停止。端口占用时先检查是否已运行一个实例。
 
-当前只提供本机 HTTP 服务。后端地图服务、仿真、桌面窗口和 MQTT 尚未实现。离线启动不会连接车辆。
+当前只提供本机 HTTP 服务。后端地图服务、仿真和 MQTT 尚未实现。离线启动不会连接车辆。
 
 ## 单进程预览发布版监控页（P-02）
 
@@ -40,7 +40,13 @@ dotnet publish src/MoyuFlow.Server -c Release -o artifacts/P02/Server
 .\artifacts\P02\Server\MoyuFlow.Server.exe
 ```
 
-发布时自动构建 Vue 并复制到 Server 的 wwwroot。运行时只需 ASP.NET Core 10 运行时和完整发布目录，无需 Node.js 或 web.cmd。打开[监控页](http://127.0.0.1:5180/)，检查[状态页](http://127.0.0.1:5180/status)及[健康接口](http://127.0.0.1:5180/api/health)。按 Ctrl+C 退出。修改前端后需重新发布。桌面窗口和自包含绿色包仍待实现。
+发布时自动构建 Vue 并复制到 Server 的 wwwroot。运行时只需 ASP.NET Core 10 运行时和完整发布目录，无需 Node.js 或 web.cmd。打开[监控页](http://127.0.0.1:5180/)，检查[状态页](http://127.0.0.1:5180/status)及[健康接口](http://127.0.0.1:5180/api/health)。按 Ctrl+C 退出。修改前端后需重新发布。自包含绿色包仍待实现。
+
+## Windows 桌面窗口（P-03）
+
+1. 确认本机有 WebView2 Runtime 和 .NET 10 桌面运行时。先按 P-02 启动发布版 Server，保持控制台打开。run.cmd 提供的开发服务没有监控页。
+2. 在另一个终端从仓库根目录运行 dotnet run --project src/MoyuFlow.Desktop。窗口加载本机 /index.html，确认显示后端已连接和离线模式。若服务未就绪，在启动服务后点击重新加载。
+3. 最大化窗口，检查中键拖动、滚轮缩放、Shift + 滚轮旋转及复位。关闭窗口后仍需在 Server 控制台按 Ctrl+C。
 
 ## 从哪里读代码
 
@@ -64,7 +70,7 @@ build.cmd 仅编译 .NET 工程。前端构建及代码入口见[前端说明](s
 
 ## 开发进度
 
-**接续位置**　03-2 已完成。Windows 离线演示包已完成 P-02，下一步 P-03 创建 WPF + WebView2 窗口。打包验收后从 03-3 恢复，详见[开发路线](docs/Roadmap.md)。
+**接续位置**　03-2 已完成。Windows 离线演示包已接入 P-03 桌面窗口，下一步 P-04 管理独立后端进程。打包验收后从 03-3 恢复，详见[开发路线](docs/Roadmap.md)。
 
 2026-12-18 已记录[地图操作与坐标约定](docs/MapInteraction.md)，包括鼠标手势、地图下方操作栏、属性编辑和道路连接规则，具体实现进度见该文档。
 

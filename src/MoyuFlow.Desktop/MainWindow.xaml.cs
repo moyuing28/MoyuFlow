@@ -1,0 +1,80 @@
+using System.IO;
+using System.Windows;
+using Microsoft.Web.WebView2.Core;
+
+namespace MoyuFlow.Desktop;
+
+public partial class MainWindow : Window
+{
+    private const string MonitorUrl = "http://127.0.0.1:5180/index.html";
+    private bool closed;
+
+    public MainWindow() => InitializeComponent();
+
+    private async void LoadMonitor(object sender, RoutedEventArgs e)
+    {
+        Retry.Visibility = Visibility.Collapsed;
+        Message.Text = "正在加载本机监控页…";
+        try
+        {
+            var core = Browser.CoreWebView2;
+            if (core is null)
+            {
+                // U 盘或安装目录可能只读，浏览器缓存和布局记忆按 Windows 用户隔离。
+                var profile = Path.Combine(Environment.GetFolderPath(
+                    Environment.SpecialFolder.LocalApplicationData), "MoyuFlow", "WebView2");
+                var env = await CoreWebView2Environment.CreateAsync(userDataFolder: profile);
+                if (closed) return;
+                await Browser.EnsureCoreWebView2Async(env);
+                if (closed) return;
+
+                core = Browser.CoreWebView2 ?? throw new InvalidOperationException("WebView2 初始化未完成。");
+                core.Settings.AreDefaultContextMenusEnabled = false;
+                core.Settings.AreBrowserAcceleratorKeysEnabled = false;
+                core.Settings.IsZoomControlEnabled = false;
+                core.Settings.IsPinchZoomEnabled = false;
+                core.Settings.IsSwipeNavigationEnabled = false;
+                core.NewWindowRequested += (_, args) => args.Handled = true;
+                core.NavigationStarting += (_, args) => args.Cancel = args.Uri != MonitorUrl;
+                core.NavigationCompleted += NavigationCompleted;
+            }
+            // 每次启动和重试都向本机服务确认入口页，避免复用上次发布的 HTML。
+            var request = core.Environment.CreateWebResourceRequest(
+                MonitorUrl, "GET", null, "Cache-Control: no-cache\r\n");
+            core.NavigateWithWebResourceRequest(request);
+        }
+        catch (Exception ex)
+        {
+            if (closed) return;
+            ShowError($"无法启动监控窗口，请检查 WebView2 运行时和用户目录权限。\n{ex.Message}");
+        }
+    }
+
+    private void NavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs e)
+    {
+        if (closed) return;
+        if (!e.IsSuccess || e.HttpStatusCode is not (200 or 304))
+        {
+            ShowError("无法加载监控页。请启动发布目录中的 MoyuFlow.Server.exe，确认端口 5180 未被开发服务占用，然后重试。");
+            return;
+        }
+        Notice.Visibility = Visibility.Collapsed;
+        Browser.Visibility = Visibility.Visible;
+        Browser.Focus();
+    }
+
+    private void ShowError(string text)
+    {
+        Browser.Visibility = Visibility.Hidden;
+        Notice.Visibility = Visibility.Visible;
+        Message.Text = text;
+        Retry.Visibility = Visibility.Visible;
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        closed = true;
+        Browser.Dispose();
+        base.OnClosed(e);
+    }
+}
