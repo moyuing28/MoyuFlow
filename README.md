@@ -62,7 +62,17 @@ dotnet publish src/MoyuFlow.Server -c Release -o artifacts/P05/Server
 
 构建机准备上述开发环境，首次发布需联网。双击 publish.cmd，或在仓库根目录用 PowerShell 运行 .\publish.ps1。缺少 Vite 时脚本会执行 npm ci，前端锁文件变化后应先重新执行 npm ci。脚本检查固定内核缓存，分别发布两个自包含程序，Server 发布时自动构建 Vue。首次下载约 437 MB，后续复用 artifacts/cache。每次发布创建新目录，预留约 3 GB 空间。
 
-只分发 artifacts/releases/时间戳/MoyuFlow-Demo-win-x64.zip。将 ZIP 从 U 盘复制到目标 Windows x64 电脑，完整解压到本地可写目录，双击 MoyuFlow/MoyuFlow.Desktop.exe。保留 offline.txt、Server 和 WebView2Runtime。无需安装开发工具或启动其他服务。验收时断网检查离线状态、地图缩放、退出后进程清理。Windows 10 的固定版运行时有额外目录权限要求，见[微软分发说明](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)。目标机独立验收仍待 P-07。
+只分发 artifacts/releases/时间戳/MoyuFlow-Demo-win-x64.zip。将 ZIP 从 U 盘复制到目标 Windows x64 电脑，完整解压到本地可写目录，双击 MoyuFlow/MoyuFlow.Desktop.exe。保留 offline.txt、Server 和 WebView2Runtime。无需安装开发工具或启动其他服务。验收时断网检查离线状态、地图缩放、退出后进程清理。Windows 10 的固定版运行时有额外目录权限要求，见[微软分发说明](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)。维护者已确认跨电脑验证成功。
+
+## 版本化发布与安装版（计划中）
+
+当前 publish.cmd 仍只生成 MoyuFlow-Demo-win-x64.zip。后续将支持单独或同时生成绿色离线版和在线安装版。同一次发布共用四段式版本号，输出到同一时间戳目录，例如：
+
+- 绿色版 MoyuFlow-v0.1.0.12-Portable.zip
+- 安装版 MoyuFlow-v0.1.0.12-Setup.exe
+- 发布记录 version.txt
+
+首次安装可选择其他盘，覆盖升级沿用原目录。桌面快捷方式、开始菜单和 Windows 应用名称统一为 MoyuFlow。详细规则见[开发路线](docs/Roadmap.md)。
 
 ## 从哪里读代码
 
@@ -86,10 +96,10 @@ build.cmd 仅编译 .NET 工程。前端构建及代码入口见[前端说明](s
 
 ## 开发进度
 
-**接续位置**　03-2 已完成。Windows 离线演示包已完成 P-06 一键离线打包，下一步 P-07 跨电脑离线验收。打包验收后从 03-3 恢复，详见[开发路线](docs/Roadmap.md)。
+**接续位置**　03-2 已完成。Windows 离线演示包 P-01 至 P-07 已完成，下一步从 P-08 开始统一版本管理并制作在线安装版。P-15 验收后恢复 03-3 对象选择与属性联动，详见[开发路线](docs/Roadmap.md)。
 
 2026-12-18 已记录[地图操作与坐标约定](docs/MapInteraction.md)，包括鼠标手势、地图下方操作栏、属性编辑和道路连接规则，具体实现进度见该文档。
 
 截至 2026-12-17，正式工程已完成 C# 离线后端、Vue 监控页和健康检查代理。独立实验已由维护者验证 EMQX 转发诊断消息、程序收到一台实体车连续上报的 state。定位当时未初始化。未验证实车订单接受或运动，暂停现场联调，不自动连接生产 MQTT。
 
-已确定[技术路线](docs/Architecture.md)。C# 后端独立运行，浏览器和后续 WPF + WebView2 桌面端共用 Vue 界面，工程地图采用 Canvas 2D。v0.1 已完成浅色监控主页框架和静态 Canvas 示意图。点击面板标题或底部箭头独立折叠，拖动分隔线调整尺寸，点击地图后按 Tab 切换专注模式，在“视图”中恢复默认布局。AGV-01 为示意图，只有后端健康检查读取真实服务。03-1 已支持中键拖动平移、滚轮缩放、Shift + 滚轮旋转，均在地图上操作。右下角“复位”恢复初始视图。03-2 已加入自适应网格、方向轴、比例尺和底部操作栏。指针移入地图可查看世界坐标，悬停按钮查看操作说明。演示包完成后做对象选择和属性联动，基础地图编辑器安排在后续阶段，详见[路线图](docs/Roadmap.md)。
+已确定[技术路线](docs/Architecture.md)。C# 后端独立运行，浏览器和 WPF + WebView2 桌面端共用 Vue 界面，工程地图采用 Canvas 2D。v0.1 已完成浅色监控主页框架和静态 Canvas 示意图。点击面板标题或底部箭头独立折叠，拖动分隔线调整尺寸，点击地图后按 Tab 切换专注模式，在“视图”中恢复默认布局。AGV-01 为示意图，只有后端健康检查读取真实服务。03-1 已支持中键拖动平移、滚轮缩放、Shift + 滚轮旋转，均在地图上操作。右下角“复位”恢复初始视图。03-2 已加入自适应网格、方向轴、比例尺和底部操作栏。指针移入地图可查看世界坐标，悬停按钮查看操作说明。安装版验收后做对象选择和属性联动，基础地图编辑器安排在后续阶段，详见[路线图](docs/Roadmap.md)。
