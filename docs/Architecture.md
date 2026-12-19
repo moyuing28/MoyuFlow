@@ -2,9 +2,13 @@
 
 当前已实现 ASP.NET Core 本机服务、Vue 监控框架和 Canvas 2D 静态预览。示意车辆统一用矩形和一个坐标点表示，车体绕该点绘制旋转。本例前轮固定、后轮转向，参考点为前轴中心。示意图使用排版坐标，不用于导航。开发时浏览器访问 5173，Vite 将 /api 请求转给 5180 上的后端。以下是逐步落地的设计，初期用目录分模块。
 
-P-02 发布时，Server 工程的 PublishVue 目标执行 npm run build，将 dist 复制到发布目录的 wwwroot。Program.cs 以程序目录定位资源。发布模式下浏览器访问 5180 的根路径加载 Vue，再同源请求 /api/health。缺少 index.html 时根路径显示启动状态，两种模式均保留 /status。后续桌面端将以独立进程启动 Server。
+P-02 发布时，Server 工程的 PublishVue 目标执行 npm run build，将 dist 复制到发布目录的 wwwroot。Program.cs 以程序目录定位资源。发布模式下浏览器访问 5180 的根路径加载 Vue，再同源请求 /api/health。缺少 index.html 时根路径显示启动状态，两种模式均保留 /status。
 
-P-03 桌面入口为 src/MoyuFlow.Desktop/App.xaml。MainWindow 初始化 WebView2，将用户数据保存在 %LOCALAPPDATA%\MoyuFlow\WebView2，仅允许主窗口导航至本机 5180 的 /index.html。Vue 继续通过同源 API 获取离线状态。窗口关闭只释放 WebView2，当前由用户单独启动和停止 Server。
+P-03 桌面入口为 src/MoyuFlow.Desktop/App.xaml。MainWindow 初始化 WebView2，将用户数据保存在 %LOCALAPPDATA%\MoyuFlow\WebView2，仅允许主窗口导航至本机 5180 的 /index.html。Vue 继续通过同源 API 获取离线状态。
+
+P-04 由 App.xaml.cs 通过 Windows 会话内的命名事件通知已有窗口激活。MainWindow 调用 DemoServer，从程序目录下的 Server 启动隐藏子进程。启动前检查端口，随后最多等待 15 秒，核对健康响应的 X-MoyuFlow-Pid、服务名和离线模式。PID 只用于区分本机实例，不提供身份认证。
+
+仅桌面子进程设置 MOYUFLOW_DESKTOP_CHILD=1。桌面端关闭标准输入写端时，Server 读到 EOF 后请求正常停止。正常退出最多等待 3 秒，超时只终止本次创建的进程。桌面端崩溃时由系统关闭管道。手动启动的 Server 不监视管道，未来正式调度服务继续独立运行。
 
 ## 已选技术路线（待实现）
 

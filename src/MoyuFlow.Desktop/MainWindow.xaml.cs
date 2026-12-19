@@ -9,11 +9,29 @@ public partial class MainWindow : Window
     private const string MonitorUrl = "http://127.0.0.1:5180/index.html";
     private bool closed;
 
-    public MainWindow() => InitializeComponent();
+    private readonly DemoServer server = new();
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        server.Disconnected += () => ShowError("后端意外退出，请重新加载。");
+    }
 
     private async void LoadMonitor(object sender, RoutedEventArgs e)
     {
         Retry.Visibility = Visibility.Collapsed;
+        Message.Text = "正在启动本机离线服务…";
+        try { await server.StartAsync(); }
+        catch (Exception ex)
+        {
+            if (!closed)
+            {
+                server.Stop();
+                ShowError(ex.Message);
+            }
+            return;
+        }
+        if (closed) return;
         Message.Text = "正在加载本机监控页…";
         try
         {
@@ -52,10 +70,10 @@ public partial class MainWindow : Window
 
     private void NavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs e)
     {
-        if (closed) return;
+        if (closed || !server.Running) return;
         if (!e.IsSuccess || e.HttpStatusCode is not (200 or 304))
         {
-            ShowError("无法加载监控页。请启动发布目录中的 MoyuFlow.Server.exe，确认端口 5180 未被开发服务占用，然后重试。");
+            ShowError("无法加载监控页，请检查 Server 目录中的 wwwroot 并重试。");
             return;
         }
         Notice.Visibility = Visibility.Collapsed;
@@ -74,6 +92,7 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         closed = true;
+        server.Dispose();
         Browser.Dispose();
         base.OnClosed(e);
     }
