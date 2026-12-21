@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { onMounted, ref } from 'vue'
 
 const checking = ref(false)
@@ -25,6 +25,8 @@ async function check() {
 }
 onMounted(check)
 
+import type { Item } from './map/selection'
+const selection = ref<Item[]>([])
 import MapPreview from './MapPreview.vue'
 import { useLayout } from './layout'
 import './style.css'
@@ -86,7 +88,7 @@ function showTab(i: number) {
     </template>
     <section class="center" :style="{gridTemplateRows:closed('bottom')?'1fr 34px':'1fr 5px min('+size.bottom+'px,55%)'}">
       <div class="map">
-        <MapPreview :layers="layers" @toggle-grid="layers[0]=!layers[0]"/>
+        <MapPreview @select="selection=$event" :layers="layers" @toggle-grid="layers[0]=!layers[0]"/>
       </div>
       <div v-if="!closed('bottom')" class="bar horizontal" @pointerdown="drag($event,'bottom')"></div>
       <div class="logs">
@@ -102,10 +104,16 @@ function showTab(i: number) {
       <div class="bar" @pointerdown="drag($event,'right')"></div>
       <aside>
         <button class="title" @click="toggle('right')">属性面板 <span>▶</span></button>
-        <article><b class="selected">AGV-01 <small>示意</small></b></article>
-        <h3>车辆模型</h3>
-        <dl><dt>轮廓</dt><dd>矩形</dd><dt>参考点</dt><dd>前轴中心</dd><dt>转向轴</dt><dd>后轴</dd></dl>
-        <h3>实时状态</h3><article>未接入车辆</article>
+        <article v-if="!selection.length">单击地图对象查看属性<br>Shift + 左键拖动框选</article>
+        <h3 v-if="selection.length>1">已选 {{ selection.length }} 个对象</h3>
+        <template v-for="item in selection" :key="item.id">
+          <article><b class="selected">{{ item.id }} <small>{{ item.kind }} · 示意</small></b></article>
+          <dl>
+            <template v-for="(value,key) in item.fields" :key="key">
+              <dt>{{ key }}</dt><dd>{{ value }}</dd>
+            </template>
+          </dl>
+        </template>
       </aside>
     </template>
   </section>
