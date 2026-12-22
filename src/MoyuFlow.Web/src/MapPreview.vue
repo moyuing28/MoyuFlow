@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { Camera, type Point } from './map/Camera'
+import type { MapUnits } from './map/coordinates'
 import { hit, enclosed, type Item } from './map/selection'
 import { render } from './map/render'
 import { ruler, overview } from './map/metrics'
-const props = defineProps<{ layers: boolean[] }>()
+const props = defineProps<{ layers: boolean[], units: MapUnits }>()
 const canvas = ref<HTMLCanvasElement>()
 const view = reactive(new Camera())
 const dragging = ref(false)
@@ -147,7 +148,7 @@ watch([view,props],schedule,{deep:true})
           <text x="32" y="4" text-anchor="middle" fill="currentColor" :transform="'rotate('+(degrees+i*90)+' 32 0)'">{{axis}}</text>
         </g>
       </svg>
-      <span :style="{width:meters*view.scale+'px'}">{{ Number(meters.toPrecision(5)) }} m</span>
+      <span :style="{width:meters*view.scale+'px'}">{{ units.formatLength(meters) }}</span>
     </div>
     <div class="zoom">
       <button title="恢复初始视图" @click="view.center={x:0,y:0};view.change(1,0)">复位</button>
@@ -163,7 +164,7 @@ watch([view,props],schedule,{deep:true})
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path :d="tool.path"/></svg>
       <span>{{tool.name}}</span>
     </button>
-    <output>{{ world ? 'X '+world.x.toFixed(3)+' m　Y '+world.y.toFixed(3)+' m' : 'X —　Y —' }}</output>
+    <output>{{ world ? 'X '+units.formatLength(world.x,true)+'　Y '+units.formatLength(world.y,true) : 'X —　Y —' }}</output>
     <small>{{ view.scale.toFixed(1) }} px/m</small>
   </div>
 </template>

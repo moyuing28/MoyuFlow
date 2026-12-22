@@ -1,0 +1,15 @@
+{
+  "headings": [
+    { "cad": 0,   "agv": 270, "radians": 0,                   "dx": 1, "dy": 0 },
+    { "cad": 90,  "agv": 0,   "radians": 1.5707963267948966,  "dx": 0, "dy": 1 },
+    { "cad": 180, "agv": 90,  "radians": 3.141592653589793,   "dx": -1, "dy": 0 },
+    { "cad": 270, "agv": 180, "radians": -1.5707963267948966, "dx": 0, "dy": -1 },
+    { "cad": 315, "agv": 225, "radians": -0.7853981633974483, "dx": 0.7071067811865476, "dy": -0.7071067811865476 }
+  ],
+  "lengths": [
+    { "meters": 0, "millimeters": 0 },
+    { "meters": 0.65, "millimeters": 650 },
+    { "meters": -1.2345, "millimeters": -1234.5 },
+    { "meters": 5, "millimeters": 5000 }
+  ]
+}

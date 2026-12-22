@@ -1,4 +1,4 @@
-import { items } from './selection'
+import { drawingUnitsPerMeter, items, previewCar } from './selection'
 import { ruler } from './metrics'
 import type { Camera } from './Camera'
 
@@ -12,7 +12,7 @@ export function render(el: HTMLCanvasElement, view: Camera, layers: boolean[], s
   c.resetTransform()
   c.clearRect(0,0,width,height)
   const origin = view.toScreen({x:0,y:0})
-  const k = view.scale/20
+  const k = view.scale/drawingUnitsPerMeter
   c.setTransform(d,0,0,d,d*(w/2+origin.x),d*(h/2+origin.y))
   c.rotate(-view.angle)
   c.scale(k,k)
@@ -20,8 +20,8 @@ export function render(el: HTMLCanvasElement, view: Camera, layers: boolean[], s
   if (grid) {
     // 用视口外接圆覆盖任意旋转角，网格始终对齐世界原点。
     const r = Math.hypot(w,h)/(2*k)
-    const x = view.center.x*20, y = -view.center.y*20
-    const minor = ruler(view.scale)*20/5
+    const x = view.center.x*drawingUnitsPerMeter, y = -view.center.y*drawingUnitsPerMeter
+    const minor = ruler(view.scale)*drawingUnitsPerMeter/5
     for (const step of [minor,minor*5]) {
       c.strokeStyle = step === minor ? '#e7edf4' : '#d6e1ee'
       c.lineWidth = 1/k
@@ -77,15 +77,17 @@ export function render(el: HTMLCanvasElement, view: Camera, layers: boolean[], s
     }
   }
   if (car) {
-    c.fillStyle = '#182d48'; label('AGV-01',80,-40,27+36*Math.abs(Math.sin(view.angle)))
+    const [a,b] = previewCar.points
+    const w = b.x-a.x, h = b.y-a.y
+    c.fillStyle = '#182d48'; label(previewCar.id,a.x+w/2,a.y+h/2,27+36*Math.abs(Math.sin(view.angle)))
     c.fillStyle = '#ffcf26'; c.strokeStyle = '#926509'; c.lineWidth = 2
-    c.fillRect(38,-55,84,30); c.strokeRect(38,-55,84,30)
-    if (selected.includes('AGV-01')) {
+    c.fillRect(a.x,a.y,w,h); c.strokeRect(a.x,a.y,w,h)
+    if (selected.includes(previewCar.id)) {
       c.strokeStyle='#e76516'; c.lineWidth=3/k
-      c.strokeRect(38,-55,84,30)
+      c.strokeRect(a.x,a.y,w,h)
       c.lineWidth=2
     }
-    c.beginPath(); c.arc(106,-40,8,0,Math.PI*2)
+    c.beginPath(); c.arc(previewCar.reference.x,previewCar.reference.y,8,0,Math.PI*2)
     c.fillStyle = '#112e60'; c.strokeStyle = 'white'; c.fill(); c.stroke()
   }
 }

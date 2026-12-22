@@ -9,6 +9,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MoyuFlow.Server", "src\Moyu
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MoyuFlow.Desktop", "src\MoyuFlow.Desktop\MoyuFlow.Desktop.csproj", "{B325ACA7-E2DE-4E65-A1F1-38BE3C57C650}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MoyuFlow.Geometry.Tests", "tests\MoyuFlow.Geometry.Tests\MoyuFlow.Geometry.Tests.csproj", "{81B9C600-CD25-4C18-8F01-A71FBF27A01D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -23,6 +27,10 @@ Global
 		{B325ACA7-E2DE-4E65-A1F1-38BE3C57C650}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B325ACA7-E2DE-4E65-A1F1-38BE3C57C650}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B325ACA7-E2DE-4E65-A1F1-38BE3C57C650}.Release|Any CPU.Build.0 = Release|Any CPU
+		{81B9C600-CD25-4C18-8F01-A71FBF27A01D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{81B9C600-CD25-4C18-8F01-A71FBF27A01D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{81B9C600-CD25-4C18-8F01-A71FBF27A01D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{81B9C600-CD25-4C18-8F01-A71FBF27A01D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -30,5 +38,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{4118B2F0-47FC-4375-A587-8D94449F62CD} = {35F17B32-CA0B-4ED2-A7D6-875E2BF7315C}
 		{B325ACA7-E2DE-4E65-A1F1-38BE3C57C650} = {35F17B32-CA0B-4ED2-A7D6-875E2BF7315C}
+		{81B9C600-CD25-4C18-8F01-A71FBF27A01D} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

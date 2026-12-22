@@ -25,7 +25,9 @@ async function check() {
 }
 onMounted(check)
 
-import type { Item } from './map/selection'
+import { itemFields, type Item } from './map/selection'
+import { cadUnits } from './map/coordinates'
+const units = cadUnits
 const selection = ref<Item[]>([])
 import MapPreview from './MapPreview.vue'
 import { useLayout } from './layout'
@@ -88,7 +90,7 @@ function showTab(i: number) {
     </template>
     <section class="center" :style="{gridTemplateRows:closed('bottom')?'1fr 34px':'1fr 5px min('+size.bottom+'px,55%)'}">
       <div class="map">
-        <MapPreview @select="selection=$event" :layers="layers" @toggle-grid="layers[0]=!layers[0]"/>
+        <MapPreview @select="selection=$event" :layers="layers" :units="units" @toggle-grid="layers[0]=!layers[0]"/>
       </div>
       <div v-if="!closed('bottom')" class="bar horizontal" @pointerdown="drag($event,'bottom')"></div>
       <div class="logs">
@@ -109,7 +111,7 @@ function showTab(i: number) {
         <template v-for="item in selection" :key="item.id">
           <article><b class="selected">{{ item.id }} <small>{{ item.kind }} · 示意</small></b></article>
           <dl>
-            <template v-for="(value,key) in item.fields" :key="key">
+            <template v-for="(value,key) in itemFields(item, units)" :key="key">
               <dt>{{ key }}</dt><dd>{{ value }}</dd>
             </template>
           </dl>
